@@ -1,6 +1,7 @@
 package com.synapse.backend.service;
 
 import com.synapse.backend.entity.User;
+import com.synapse.backend.exception.EmailAlreadyRegisteredException;
 import com.synapse.backend.repository.UserRepository;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
@@ -20,7 +21,7 @@ public class UserService {
         Optional<User> user = findByEmail(email);
 
         if (user.isPresent()) {
-            throw new RuntimeException("Email is already registered.");
+            throw new EmailAlreadyRegisteredException("Email is already registered.");
         }
 
         User newUser = new User(email);
