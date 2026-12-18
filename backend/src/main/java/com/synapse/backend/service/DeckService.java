@@ -39,6 +39,7 @@ public class DeckService {
     }
 
     public List<DeckDTO.DeckResponse> findByUserId(UUID userId) {
+        userService.findUser(userId);
         return deckRepository.findByUserId(userId)
                 .stream()
                 .map(deck -> new DeckDTO.DeckResponse(
