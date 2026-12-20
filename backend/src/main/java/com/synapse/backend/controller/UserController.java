@@ -3,6 +3,7 @@ package com.synapse.backend.controller;
 import com.synapse.backend.dto.UserDTO;
 import com.synapse.backend.entity.User;
 import com.synapse.backend.service.UserService;
+import jakarta.validation.Valid;
 import org.springframework.http.HttpStatus;
 import org.springframework.web.bind.annotation.*;
 
@@ -17,7 +18,7 @@ public class UserController {
 
     @PostMapping
     @ResponseStatus(HttpStatus.CREATED)
-    public UserDTO.UserResponse createUser(@RequestBody UserDTO.UserRequest request) {
+    public UserDTO.UserResponse createUser(@Valid @RequestBody UserDTO.UserRequest request) {
         User user = userService.createUser(request.email());
 
         return new UserDTO.UserResponse(user.getId(), user.getEmail());

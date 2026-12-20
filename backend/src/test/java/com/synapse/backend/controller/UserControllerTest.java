@@ -8,16 +8,18 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.webmvc.test.autoconfigure.WebMvcTest;
 import org.springframework.test.context.bean.override.mockito.MockitoBean;
 import org.springframework.test.web.servlet.MockMvc;
+
+import static org.mockito.ArgumentMatchers.anyString;
+import static org.mockito.Mockito.*;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
 
 import org.springframework.http.MediaType;
+import org.springframework.web.client.HttpClientErrorException;
 
 import java.lang.reflect.Field;
 import java.util.UUID;
-
-import static org.mockito.Mockito.when;
 
 @WebMvcTest(UserController.class)
 public class UserControllerTest {
@@ -64,5 +66,33 @@ public class UserControllerTest {
                         }
                         """))
                 .andExpect(status().isConflict());
+    }
+
+    @Test
+    void createUser_shouldReturn400WhenEmptyEmail() throws Exception {
+        mockMvc.perform(post("/api/user")
+                .contentType(MediaType.APPLICATION_JSON)
+                .content("""
+                        {
+                            "email": ""
+                        }
+                        """))
+                .andExpect(status().isBadRequest());
+
+        verify(userService, never()).createUser(anyString());
+    }
+
+    @Test
+    void createUser_shouldReturn400WhenEmailIsInvalid() throws Exception {
+        mockMvc.perform(post("/api/user")
+                .contentType(MediaType.APPLICATION_JSON)
+                .content("""
+                        {
+                            "email": "not-an-email"
+                        }
+                        """))
+                .andExpect(status().isBadRequest());
+
+        verify(userService, never()).createUser(anyString());
     }
 }
