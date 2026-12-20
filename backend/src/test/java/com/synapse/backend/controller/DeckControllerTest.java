@@ -17,7 +17,7 @@ import java.lang.reflect.Field;
 import java.util.List;
 import java.util.UUID;
 
-import static org.mockito.Mockito.when;
+import static org.mockito.Mockito.*;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
@@ -58,6 +58,22 @@ public class DeckControllerTest {
                 .andExpect(jsonPath("$.id").value(deckId.toString()))
                 .andExpect(jsonPath("$.name").value("Java"))
                 .andExpect(jsonPath("$.description").value("Java Things"));
+    }
+
+    @Test
+    void createDeck_shouldReturn400WhenDeckNameIsEmpty() throws Exception {
+        mockMvc.perform(post("/api/decks")
+                .contentType(MediaType.APPLICATION_JSON)
+                .content("""
+                        {
+                            "name": "",
+                            "description": "blah blah blah",
+                            "userId" : "%s"
+                        }
+                        """.formatted(UUID.randomUUID())))
+                .andExpect(status().isBadRequest());
+
+        verify(deckService, never()).createDeck(anyString(), anyString(), any(UUID.class));
     }
 
     @Test
