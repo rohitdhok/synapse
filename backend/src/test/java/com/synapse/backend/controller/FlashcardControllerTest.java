@@ -18,7 +18,9 @@ import java.lang.reflect.Field;
 import java.util.List;
 import java.util.UUID;
 
-import static org.mockito.Mockito.when;
+import static org.mockito.ArgumentMatchers.any;
+import static org.mockito.ArgumentMatchers.anyString;
+import static org.mockito.Mockito.*;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
@@ -77,6 +79,38 @@ public class FlashcardControllerTest {
                         }
                         """.formatted(deckId)))
                 .andExpect(status().isNotFound());
+    }
+
+    @Test
+    void createFlashcard_shouldReturn400WhenQuestionIsEmpty() throws Exception {
+        mockMvc.perform(post("/api/flashcards")
+                .contentType(MediaType.APPLICATION_JSON)
+                .content("""
+                        {
+                            "question": "",
+                            "answer": "some answer",
+                            "deckId: "%s"
+                        }
+                        """.formatted(UUID.randomUUID())))
+                .andExpect(status().isBadRequest());
+
+        verify(flashcardService, never()).createFlashcard(anyString(), anyString(), any(UUID.class));
+    }
+
+    @Test
+    void createFlashcard_shouldReturn400WhenAnswerIsEmpty() throws Exception {
+        mockMvc.perform(post("/api/flashcards")
+                .contentType(MediaType.APPLICATION_JSON)
+                .content("""
+                        {
+                            "question": "some question",
+                            "answer": "",
+                            "deckId:" "%s"
+                        }
+                        """.formatted(UUID.randomUUID())))
+                .andExpect(status().isBadRequest());
+
+        verify(flashcardService, never()).createFlashcard(anyString(), anyString(), any(UUID.class));
     }
 
     @Test
