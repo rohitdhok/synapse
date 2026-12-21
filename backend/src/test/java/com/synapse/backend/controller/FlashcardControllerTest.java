@@ -78,7 +78,10 @@ public class FlashcardControllerTest {
                             "deckId" :"%s"
                         }
                         """.formatted(deckId)))
-                .andExpect(status().isNotFound());
+                .andExpect(status().isNotFound())
+                .andExpect(jsonPath("$.status").value(404))
+                .andExpect(jsonPath("$.message").value("Deck not found"))
+                .andExpect(jsonPath("$.timestamp").exists());
     }
 
     @Test
@@ -140,7 +143,10 @@ public class FlashcardControllerTest {
         when(flashcardService.findFlashcard(flashcardId)).thenThrow(new FlashcardNotFoundException("Flashcard not found"));
 
         mockMvc.perform(get("/api/flashcards/%s".formatted(flashcardId)))
-                .andExpect(status().isNotFound());
+                .andExpect(status().isNotFound())
+                .andExpect(jsonPath("$.status").value(404))
+                .andExpect(jsonPath("$.message").value("Flashcard not found"))
+                .andExpect(jsonPath("$.timestamp").exists());
     }
 
     @Test
@@ -174,7 +180,10 @@ public class FlashcardControllerTest {
         when(flashcardService.findByDeckId(deckId)).thenThrow(new DeckNotFoundException("Deck not found"));
 
         mockMvc.perform(get("/api/decks/%s/flashcards".formatted(deckId)))
-                .andExpect(status().isNotFound());
+                .andExpect(status().isNotFound())
+                .andExpect(jsonPath("$.status").value(404))
+                .andExpect(jsonPath("$.message").value("Deck not found"))
+                .andExpect(jsonPath("$.timestamp").exists());
     }
 
     @Test

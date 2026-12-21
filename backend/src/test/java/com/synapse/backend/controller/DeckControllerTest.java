@@ -98,10 +98,13 @@ public class DeckControllerTest {
     void getDeck_shouldReturn404WhenDeckDoesNotExist() throws Exception {
         UUID deckId = UUID.randomUUID();
 
-        when(deckService.findDeck(deckId)).thenThrow(new DeckNotFoundException("Deck not found"));
+        when(deckService.findDeck(deckId)).thenThrow(new DeckNotFoundException("Deck not found."));
 
         mockMvc.perform(get("/api/decks/%s".formatted(deckId)))
-                .andExpect(status().isNotFound());
+                .andExpect(status().isNotFound())
+                .andExpect(jsonPath("$.status").value(404))
+                .andExpect(jsonPath("$.message").value("Deck not found."))
+                .andExpect(jsonPath("$.timestamp").exists());
     }
 
     @Test
@@ -132,10 +135,13 @@ public class DeckControllerTest {
     void getUserDecks_shouldReturn404WhenUserDoesNotExist() throws Exception {
         UUID userId = UUID.randomUUID();
 
-        when(deckService.findByUserId(userId)).thenThrow(new UserNotFoundException("User not found"));
+        when(deckService.findByUserId(userId)).thenThrow(new UserNotFoundException("User not found."));
 
         mockMvc.perform(get("/api/users/%s/decks".formatted(userId)))
-                .andExpect(status().isNotFound());
+                .andExpect(status().isNotFound())
+                .andExpect(jsonPath("$.status").value(404))
+                .andExpect(jsonPath("$.message").value("User not found."))
+                .andExpect(jsonPath("$.timestamp").exists());
     }
 
     @Test

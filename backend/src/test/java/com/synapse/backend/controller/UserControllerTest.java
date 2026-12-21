@@ -65,7 +65,10 @@ public class UserControllerTest {
                             "email": "test@example.com"
                         }
                         """))
-                .andExpect(status().isConflict());
+                .andExpect(status().isConflict())
+                .andExpect(jsonPath("$.status").value(409))
+                .andExpect(jsonPath("$.message").value("Email is already registered."))
+                .andExpect(jsonPath("$.timestamp").exists());
     }
 
     @Test
